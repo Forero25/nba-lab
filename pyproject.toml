@@ -1,0 +1,24 @@
+[project]
+name = "nba-lab"
+version = "0.1.0"
+description = "Métricas avanzadas de la NBA: puntos esperados por tiro, RAPM, perfiles y equipos"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.4",
+    "numpy>=2.2",
+    "pandas>=2.3",
+    "pyarrow>=21",
+    "scikit-learn>=1.7",
+    "scipy>=1.15",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+app = ["shiny>=1.5", "plotly>=6", "shinywidgets>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

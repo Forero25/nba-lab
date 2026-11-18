@@ -1,0 +1,48 @@
+name: Datos diarios
+# Cada madrugada descarga el play-by-play, reentrena el modelo de tiro, reconstruye las
+# alineaciones, estima el RAPM y publica los archivos que lee la app en el release «datos».
+on:
+  schedule:
+    - cron: "37 11 * * *"   # 6:37 a. m. en Bogotá
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "laboratorio/**", "app.py", "tests/**", "pyproject.toml", "uv.lock", ".github/workflows/diario.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: datos
+  cancel-in-progress: false
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --all-groups
+      - name: Pruebas
+        run: uv run pytest -q
+      - name: Pipeline
+        run: |
+          uv run python -m pipeline.descargar
+          uv run python -m pipeline.tiros
+          uv run python -m pipeline.modelo_tiro
+          uv run python -m pipeline.alineaciones
+          uv run python -m pipeline.rapm
+          uv run python -m pipeline.perfiles
+          uv run python -m pipeline.publicar
+      - name: Probar que la app arranque con los datos nuevos
+        run: |
+          uv run shiny run app.py --port 8050 > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8050 > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8050 | grep -q "NBA Lab"
+          kill %1 || true
+          ! grep -q "Traceback" app.log
+      - name: Publicar en el release «datos»
+        run: |
+          gh release view datos >/dev/null 2>&1 || gh release create datos --title "Datos de la app" \
+            --notes "Archivos que lee la app: tiros con puntos esperados, perfiles, RAPM y equipos. Los reemplaza la corrida diaria. Datos de ESPN vía sportsdataverse (CC BY 4.0)."
+          gh release upload datos publicado/* --clobber
