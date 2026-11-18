@@ -1,7 +1,8 @@
 # Dependencias de la app (Posit Connect Cloud). El pipeline usa pyproject.toml y uv.lock.
-shiny==1.9.0
-shinywidgets==0.8.2
-plotly==7.1.0
-pandas==3.1.1
-pyarrow==26.0.1
-numpy==2.5.5
+# Rangos compatibles con Python 3.11, que es el que usa Connect Cloud.
+shiny>=1.5,<2
+shinywidgets>=0.6,<1
+plotly>=6,<8
+pandas>=2.2,<4
+pyarrow>=17
+numpy>=1.26,<3
