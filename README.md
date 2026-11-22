@@ -1,8 +1,8 @@
 # NBA Lab
 
-Métricas avanzadas de la NBA calculadas desde el play-by-play, en una app de **Shiny for Python** publicada en Posit Connect Cloud. Se actualiza cada madrugada.
+Métricas avanzadas de la NBA calculadas desde el play-by-play, en una app de **Shiny for Python**. Los datos se actualizan cada madrugada.
 
-**App:** [connect.posit.cloud/forero25](https://connect.posit.cloud/forero25)
+**App:** por ahora no está publicada en línea; se corre en local con los pasos de [Correrlo](#correrlo) y lee los datos del release `datos`, que sí se actualiza a diario.
 
 ## Qué calcula
 
@@ -26,7 +26,7 @@ sportsdataverse (ESPN)  ──>  pipeline/descargar.py   play-by-play y box scor
                              pipeline/rapm.py         RAPM con ridge (prior: la temporada anterior)
                              pipeline/perfiles.py     perfil avanzado y cuatro factores
                              pipeline/publicar.py     archivos de la app ──> release «datos»
-app.py + laboratorio/   ──>  Shiny for Python (Posit Connect Cloud), lee el release
+app.py + laboratorio/   ──>  Shiny for Python (en local), lee el release
 ```
 
 GitHub Actions corre todo cada día a las 6:37 a. m. de Bogotá (`.github/workflows/diario.yml`): pruebas, pipeline, prueba de arranque de la app y publicación de los datos.
