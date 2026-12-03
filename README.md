@@ -36,7 +36,7 @@ GitHub Actions corre todo cada día a las 6:37 a. m. de Bogotá (`.github/workfl
 - El modelo de tiro se entrena con la temporada anterior y se evalúa en la actual, que no vio. Se compara contra el acierto medio y contra un modelo que solo usa la distancia y si el tiro es triple, con intervalo por remuestreo de partidos (`publicado/modelo_tiro.json`).
 - La reconstrucción de alineaciones cubre más del 99,8 % de las posesiones, y el autor de cada tiro figura en el quinteto reconstruido en más del 99,9 % de los casos.
 - Los puntos de los tramos suman el marcador final de cada partido.
-- Las pruebas (`tests/`) cubren la geometría de la cancha, la inferencia de quintetos y que la ridge recupere un efecto conocido en datos simulados.
+- Las pruebas (`tests/`) cubren la geometría de la cancha, la inferencia de quintetos, que la ridge recupere un efecto conocido en datos simulados y las fórmulas de los perfiles (uso, asistencias, rebotes, robos, tapones, cuatro factores, ritmo y ratings) en un partido sintético calculado a mano, incluida la ponderación por minutos en cancha.
 
 ## Correrlo
 
