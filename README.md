@@ -8,7 +8,7 @@ Métricas avanzadas de la NBA calculadas desde el play-by-play, en una app de **
 
 | Métrica | Qué es | Cómo |
 |---|---|---|
-| **xPTS** (puntos esperados) | Cuántos puntos vale cada tiro según dónde, cómo y cuándo se lanza | Gradient boosting propio sobre ~270.000 tiros de campo |
+| **xPTS** (puntos esperados) | Cuántos puntos vale cada tiro según dónde, cómo y cuándo se lanza | Gradient boosting propio sobre todos los tiros de campo de las dos temporadas (296.040 al 7 de diciembre de 2026; la cuenta diaria está en `resumen.json` del release) |
 | **Conversión sobre lo esperado** | Puntos anotados menos xPTS, por cada 100 tiros | Predicciones fuera de muestra: cada partido lo predice un modelo que no lo vio |
 | **RAPM** ofensivo y defensivo | Puntos por 100 posesiones que aporta un jugador frente a uno promedio, separado de compañeros y rivales | Ridge ponderada sobre los tramos sin cambios, con alineaciones reconstruidas desde el play-by-play |
 | **Perfil avanzado** | TS%, eFG%, uso, AST%, OREB%, DREB%, STL%, BLK%, TOV%, percentiles y jugadores similares | Fórmulas de Basketball-Reference con totales de equipo y rival por partido |
