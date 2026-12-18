@@ -47,9 +47,10 @@ uv sync --all-groups
 uv run pytest -q
 for paso in descargar tiros modelo_tiro alineaciones rapm perfiles publicar; do uv run python -m pipeline.$paso; done
 uv run shiny run app.py
+uv run --with playwright python tests/humo_app.py   # recorre cada pestaña en un navegador sin pantalla
 ```
 
-La app lee `publicado/` si existe; si no, descarga los archivos del release `datos`.
+La app lee `publicado/` si existe; si no, descarga los archivos del release `datos`. La prueba de humo falla si una pestaña muestra un error, si una gráfica no se dibuja o si el servidor escribe un Traceback; la corrida diaria la pasa antes de publicar el release.
 
 ## Limitaciones
 

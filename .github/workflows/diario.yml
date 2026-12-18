@@ -34,13 +34,12 @@ jobs:
           uv run python -m pipeline.rapm
           uv run python -m pipeline.perfiles
           uv run python -m pipeline.publicar
-      - name: Probar que la app arranque con los datos nuevos
+      # Antes solo se pedía la portada con curl: eso no abre la sesión, y una gráfica rota por un cambio en los datos
+      # pasaba. Ahora se recorre cada pestaña en Chromium sin pantalla y se espera a que se dibuje cada gráfica.
+      - name: Probar la app con los datos nuevos (cada pestaña, en un navegador)
         run: |
-          uv run shiny run app.py --port 8050 > app.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8050 > /dev/null && break; sleep 2; done
-          curl -sf http://127.0.0.1:8050 | grep -q "NBA Lab"
-          kill %1 || true
-          ! grep -q "Traceback" app.log
+          uv run --with playwright python -m playwright install --with-deps chromium
+          uv run --with playwright python tests/humo_app.py
       - name: Publicar en el release «datos»
         run: |
           gh release view datos >/dev/null 2>&1 || gh release create datos --title "Datos de la app" \
