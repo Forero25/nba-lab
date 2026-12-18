@@ -19,7 +19,7 @@ Temporadas: la última completa y la que está en curso (hoy, 2025-26 y 2026-27)
 ## Cómo está hecho
 
 ```
-sportsdataverse (ESPN)  ──>  pipeline/descargar.py   play-by-play y box scores
+sportsdataverse (ESPN)  ──>  pipeline/descargar.py   play-by-play y box scores (valida columnas antes de reemplazar)
                              pipeline/tiros.py        tiros de campo con sus variables
                              pipeline/modelo_tiro.py  xPTS: prueba temporal y predicciones fuera de muestra
                              pipeline/alineaciones.py quién estaba en cancha y tramos sin cambios
