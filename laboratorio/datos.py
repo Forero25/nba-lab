@@ -2,12 +2,17 @@
 
 En local lee la carpeta publicado/. Publicada, descarga los archivos del release «datos» del
 repositorio (los reemplaza la corrida diaria) y los vuelve a leer si tienen más de seis horas.
+
+Si la descarga falla al vencer la copia (un corte de red, GitHub caído un rato), la app sigue con la copia
+anterior y lo vuelve a intentar en la siguiente carga, en vez de mostrar un error a quien la está usando.
+Sin copia anterior, el error sí sube: no hay datos que mostrar.
 """
 from __future__ import annotations
 
 import json
 import os
 import pathlib
+import sys
 import tempfile
 import time
 import urllib.request
@@ -40,8 +45,17 @@ def _ruta(nombre: str) -> pathlib.Path:
     destino = CACHE / nombre
     if not destino.exists() or time.time() - destino.stat().st_mtime > VIGENCIA:
         tmp = destino.with_suffix(".tmp")
-        with urllib.request.urlopen(urllib.request.Request(ORIGEN + nombre, headers={"User-Agent": "nba-lab"}), timeout=120) as r:
-            tmp.write_bytes(r.read())
+        try:
+            with urllib.request.urlopen(urllib.request.Request(ORIGEN + nombre, headers={"User-Agent": "nba-lab"}), timeout=120) as r:
+                contenido = r.read()
+            if not contenido:
+                raise OSError(f"{nombre} llegó vacío")
+        except OSError as e:  # URLError, HTTPError, tiempo agotado y cortes de conexión son OSError
+            if not destino.exists():
+                raise
+            print(f"aviso: no se pudo actualizar {nombre} ({e}); se usa la copia anterior", file=sys.stderr)
+            return destino
+        tmp.write_bytes(contenido)
         tmp.replace(destino)
     return destino
 
@@ -69,5 +83,10 @@ def datos() -> Datos:
     """Datos compartidos por todas las sesiones; se recargan cuando vencen."""
     global _DATOS
     if _DATOS is None or time.time() - _DATOS.leido > VIGENCIA:
-        _DATOS = cargar()
+        try:
+            _DATOS = cargar()
+        except Exception as e:  # noqa: BLE001 - un archivo nuevo ilegible no debe tumbar la app que ya funciona
+            if _DATOS is None:
+                raise
+            print(f"aviso: no se pudieron recargar los datos ({e}); se siguen usando los anteriores", file=sys.stderr)
     return _DATOS
